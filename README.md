@@ -110,4 +110,4 @@ Password: Admin@123
 
 ## Why one database?
 
-You requested a single `parking_db` database. All microservices still run as **separate processes** and communicate via HTTP, but they share one PostgreSQL database through the `@parking/database` package. Migrations run **once** from `packages/database`.
+All microservices still run as **separate processes** and communicate via HTTP, but they share one PostgreSQL database through the `@parking/database` package. Migrations run **once** from `packages/database`.
