@@ -1,0 +1,20 @@
+{
+  "name": "car-parking-system",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Smart Car Parking Management System - Microservices Architecture",
+  "scripts": {
+    "install:all": "npm install && npm run install:packages && npm run install:services && npm run install:client",
+    "install:packages": "npm install --prefix packages/shared && npm install --prefix packages/database",
+    "install:services": "npm install --prefix services/gateway && npm install --prefix services/auth-service && npm install --prefix services/parking-service && npm install --prefix services/entry-service && npm install --prefix services/report-service",
+    "install:client": "npm install --prefix client",
+    "dev": "concurrently -k -n gateway,auth,parking,entry,report,client -c blue,green,yellow,magenta,cyan,white \"npm run dev --prefix services/gateway\" \"npm run dev --prefix services/auth-service\" \"npm run dev --prefix services/parking-service\" \"npm run dev --prefix services/entry-service\" \"npm run dev --prefix services/report-service\" \"npm run dev --prefix client\"",
+    "dev:services": "concurrently -k -n gateway,auth,parking,entry,report -c blue,green,yellow,magenta,cyan \"npm run dev --prefix services/gateway\" \"npm run dev --prefix services/auth-service\" \"npm run dev --prefix services/parking-service\" \"npm run dev --prefix services/entry-service\" \"npm run dev --prefix services/report-service\"",
+    "prisma:generate": "npm run prisma:generate --prefix packages/database",
+    "prisma:migrate": "npm run prisma:migrate --prefix packages/database",
+    "seed": "npm run seed --prefix packages/database"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

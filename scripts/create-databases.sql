@@ -1,0 +1,4 @@
+-- You only need ONE database. If you already created parking_db, skip this file.
+--
+-- psql -U postgres -p 5433
+-- CREATE DATABASE parking_db;

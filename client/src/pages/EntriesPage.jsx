@@ -10,18 +10,31 @@ export default function EntriesPage() {
   const [error, setError] = useState('');
   const [ticket, setTicket] = useState(null);
   const [bill, setBill] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   async function loadData() {
-    const [parkingResponse, entryResponse] = await Promise.all([
-      api.get('/parking?limit=100'),
-      api.get('/entries?limit=100'),
-    ]);
-    setParkings(parkingResponse.data.data || []);
-    setEntries(entryResponse.data.data || []);
+    setLoading(true);
+    setError('');
+
+    try {
+      const [parkingResponse, entryResponse] = await Promise.all([
+        api.get('/parking?limit=100'),
+        api.get('/entries?limit=100'),
+      ]);
+      setParkings(parkingResponse.data.data || []);
+      setEntries(entryResponse.data.data || []);
+    } catch (err) {
+      const message = err.response?.data?.message || 'Failed to load parking and entry data';
+      setError(message);
+      setParkings([]);
+      setEntries([]);
+    } finally {
+      setLoading(false);
+    }
   }
 
   useEffect(() => {
-    loadData().catch(console.error);
+    loadData();
   }, []);
 
   async function handleEntry(event) {
@@ -86,8 +99,15 @@ export default function EntriesPage() {
               onChange={(event) => setForm({ ...form, parkingId: event.target.value })}
               className="mt-1 w-full rounded-xl border border-slate-300 px-4 py-3 outline-none focus:border-blue-500"
               required
+              disabled={loading || parkings.length === 0}
             >
-              <option value="">Select parking</option>
+              <option value="">
+                {loading
+                  ? 'Loading parking areas...'
+                  : parkings.length === 0
+                    ? 'No parking areas available'
+                    : 'Select parking'}
+              </option>
               {parkings.map((parking) => (
                 <option key={parking.id} value={parking.id}>
                   {parking.code} - {parking.parkingName} ({parking.availableSpaces} spaces)
@@ -101,6 +121,11 @@ export default function EntriesPage() {
             </button>
           </div>
         </div>
+        {!loading && parkings.length === 0 && (
+          <p className="mt-3 text-sm text-amber-700">
+            No parking areas found. Login as admin and register parking first on the Parking page.
+          </p>
+        )}
       </form>
 
       <Alert type="success" message={message} />
